@@ -8,3 +8,5 @@ build/
 coverage/
 *.log
 .DS_Store
+.next
+tsconfig.tsbuildinfo
