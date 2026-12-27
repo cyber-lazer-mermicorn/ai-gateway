@@ -17,4 +17,7 @@ jobs:
           cache: 'npm'
       - run: npm ci
       - run: npm run typecheck
-      - run: npm test
+      - name: Run local gateway tests without provider credentials
+        run: |
+          unset OPENAI_API_KEY GROQ_API_KEY
+          npm test -- --runInBand

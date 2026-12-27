@@ -1,8 +1,18 @@
 import OpenAI from 'openai';
 import Groq from 'groq-sdk';
 
-const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
-const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
+// Only a provider request requires a provider client. Local routing, cache,
+// and usage operations must work without network credentials.
+let openai: OpenAI | undefined;
+let groq: Groq | undefined;
+
+function getOpenAI() {
+  return openai ??= new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+}
+
+function getGroq() {
+  return groq ??= new Groq({ apiKey: process.env.GROQ_API_KEY });
+}
 
 export interface Provider {
   name: string;
@@ -64,7 +74,7 @@ export class AIRouter {
   private async callProvider(provider: Provider, messages: any[], options?: any) {
     try {
       if (provider.name === 'groq') {
-        const response = await groq.chat.completions.create({
+        const response = await getGroq().chat.completions.create({
           model: provider.models[0],
           messages,
           max_tokens: options?.maxTokens || 1024,
@@ -74,7 +84,7 @@ export class AIRouter {
       }
 
       if (provider.name === 'openai') {
-        const response = await openai.chat.completions.create({
+        const response = await getOpenAI().chat.completions.create({
           model: provider.models[0],
           messages,
           max_tokens: options?.maxTokens || 1024,
